@@ -1,0 +1,134 @@
+
+# ==========================================
+# STUDENT MARKS ANALYZER
+# Python Mini Project
+# ==========================================
+
+print("=" * 45)
+print("       STUDENT MARKS ANALYZER")
+print("=" * 45)
+
+# Subject details
+subjects = ["Tamil", "English", "Maths", "Science", "Social"]
+
+# Grade calculation function
+def calculate_grade(average):
+    if average >= 90:
+        return "A+"
+    elif average >= 80:
+        return "A"
+    elif average >= 70:
+        return "B"
+    elif average >= 60:
+        return "C"
+    elif average >= 50:
+        return "D"
+    else:
+        return "F"
+
+
+# Calculate student performance
+def analyze_student(name, marks):
+
+    total = sum(marks)
+    average = total / len(marks)
+    grade = calculate_grade(average)
+
+    if all(mark >= 35 for mark in marks):
+        status = "PASS"
+    else:
+        status = "FAIL"
+
+    return {
+        "Name": name,
+        "Marks": marks,
+        "Total": total,
+        "Average": average,
+        "Grade": grade,
+        "Status": status
+    }
+
+
+# Store student records
+students = []
+
+# Get number of students
+while True:
+    try:
+        n = int(input("\nEnter number of students: "))
+        if n > 0:
+            break
+        print("Enter a number greater than zero.")
+    except ValueError:
+        print("Please enter a valid number.")
+
+
+# Input student details
+for i in range(n):
+
+    print(f"\n--- Student {i + 1} ---")
+
+    name = input("Enter student name: ").strip()
+
+    while not name:
+        name = input("Name cannot be empty. Enter name: ").strip()
+
+    marks = []
+
+    for subject in subjects:
+
+        while True:
+            try:
+                mark = float(input(f"Enter {subject} marks (0-100): "))
+
+                if 0 <= mark <= 100:
+                    marks.append(mark)
+                    break
+                else:
+                    print("Marks must be between 0 and 100.")
+
+            except ValueError:
+                print("Please enter a valid mark.")
+
+    result = analyze_student(name, marks)
+    students.append(result)
+
+
+# Display individual reports
+print("\n" + "=" * 55)
+print("             STUDENT PERFORMANCE REPORT")
+print("=" * 55)
+
+for student in students:
+
+    print("\nStudent Name :", student["Name"])
+    print("Subject Marks:", student["Marks"])
+    print("Total Marks  :", student["Total"], "/ 500")
+    print("Average      :", round(student["Average"], 2))
+    print("Grade        :", student["Grade"])
+    print("Result       :", student["Status"])
+    print("-" * 40)
+
+
+# Overall class performance
+class_total = sum(s["Total"] for s in students)
+class_average = class_total / len(students)
+
+passed = sum(1 for s in students if s["Status"] == "PASS")
+failed = len(students) - passed
+
+topper = max(students, key=lambda s: s["Total"])
+
+print("\n" + "=" * 55)
+print("              CLASS SUMMARY")
+print("=" * 55)
+
+print("Total Students :", len(students))
+print("Passed Students:", passed)
+print("Failed Students:", failed)
+print("Class Average  :", round(class_average / 5, 2))
+print("Class Topper   :", topper["Name"])
+print("Highest Total  :", topper["Total"], "/ 500")
+
+print("\nThank you for using Student Marks Analyzer!")
+print("=" * 55)
