@@ -1,0 +1,120 @@
+
+# WEEK 2 - SALES DATA ANALYSIS USING PYTHON
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from google.colab import files
+
+# Step 1: Upload CSV files
+print("Upload your sales CSV file(s):")
+uploaded = files.upload()
+
+# Step 2: Import and combine CSV files
+dataframes = []
+
+for filename in uploaded:
+    df = pd.read_csv(filename)
+    dataframes.append(df)
+
+sales = pd.concat(dataframes, ignore_index=True)
+
+# Step 3: Clean the dataset
+sales.columns = sales.columns.str.strip()
+
+sales['Order Date'] = pd.to_datetime(
+    sales['Order Date'], errors='coerce'
+)
+
+sales['Sales'] = pd.to_numeric(
+    sales['Sales'], errors='coerce'
+)
+
+sales.dropna(
+    subset=['Order Date', 'Sales', 'Product Name', 'City'],
+    inplace=True
+)
+
+sales = sales[sales['Sales'] >= 0]
+
+# Step 4: Basic sales analysis
+total_sales = sales['Sales'].sum()
+average_sales = sales['Sales'].mean()
+total_orders = len(sales)
+
+print("\n========== SALES REPORT ==========")
+print("Total Sales:", round(total_sales, 2))
+print("Average Sales:", round(average_sales, 2))
+print("Total Records:", total_orders)
+
+# Step 5: Monthly sales analysis
+sales['Month'] = sales['Order Date'].dt.to_period('M')
+
+monthly_sales = sales.groupby(
+    'Month'
+)['Sales'].sum()
+
+print("\nMonthly Sales:")
+print(monthly_sales)
+
+# Step 6: Top 5 selling products
+top_products = sales.groupby(
+    'Product Name'
+)['Sales'].sum().sort_values(
+    ascending=False
+).head(5)
+
+print("\nTop 5 Selling Products:")
+print(top_products)
+
+# Step 7: City-wise sales analysis
+city_sales = sales.groupby(
+    'City'
+)['Sales'].sum().sort_values(
+    ascending=False
+)
+
+print("\nCity-wise Sales:")
+print(city_sales)
+
+# Step 8: Monthly Sales Chart
+plt.figure(figsize=(10, 5))
+monthly_sales.plot(kind='line', marker='o')
+plt.title('Monthly Sales Analysis')
+plt.xlabel('Month')
+plt.ylabel('Total Sales')
+plt.xticks(rotation=45)
+plt.grid()
+plt.tight_layout()
+plt.show()
+
+# Step 9: Top Products Chart
+plt.figure(figsize=(10, 5))
+top_products.plot(kind='bar', color='green')
+plt.title('Top 5 Selling Products')
+plt.xlabel('Products')
+plt.ylabel('Sales')
+plt.xticks(rotation=45, ha='right')
+plt.tight_layout()
+plt.show()
+
+# Step 10: City-wise Sales Chart
+plt.figure(figsize=(10, 5))
+city_sales.head(10).plot(kind='bar', color='orange')
+plt.title('Top 10 Cities by Sales')
+plt.xlabel('City')
+plt.ylabel('Total Sales')
+plt.xticks(rotation=45, ha='right')
+plt.tight_layout()
+plt.show()
+
+# Step 11: Save analysis report
+report = pd.DataFrame({
+    'City': city_sales.index,
+    'Total Sales': city_sales.values
+})
+
+report.to_csv('sales_analysis_report.csv', index=False)
+
+print("\nSales Analysis Completed Successfully!")
+print("Report saved as sales_analysis_report.csv")
